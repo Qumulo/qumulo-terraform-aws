@@ -325,6 +325,10 @@ variable "node_hooks_files" {
   type        = map(string)
   default     = null
   nullable    = true
+  validation {
+    condition     = alltrue([for k in try(keys(var.node_hooks_files), []) : contains(["pre_run_file", "post_run_file", "override_file"], k)])
+    error_message = "node_hooks_files keys must be pre_run_file, post_run_file or override_file."
+  }
 }
 
 variable "np_deletion_protection" {
@@ -386,6 +390,10 @@ variable "provisioner_hooks_files" {
   type        = map(string)
   default     = null
   nullable    = true
+  validation {
+    condition     = alltrue([for k in try(keys(var.provisioner_hooks_files), []) : contains(["pre_run_file", "post_run_file", "override_file"], k)])
+    error_message = "provisioner_hooks_files keys must be pre_run_file, post_run_file or override_file."
+  }
 }
 
 variable "provisioner_iam_role_arn" {

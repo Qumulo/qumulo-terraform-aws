@@ -120,14 +120,14 @@ resource "qumulo_filesystem_aws" "cluster" {
   vpc_id                        = var.vpc_id
 
   node_hooks = {
-    pre_run  = var.node_hooks_files.pre_run_file == null ? null : file("${path.module}/hooks/${var.node_hooks_files.pre_run_file}")
-    post_run = var.node_hooks_files.post_run_file == null ? null : file("${path.module}/hooks/${var.node_hooks_files.post_run_file}")
-    override = var.node_hooks_files.override_file == null ? null : file("${path.module}/hooks/${var.node_hooks_files.override_file}")
+    pre_run  = try(var.node_hooks_files.pre_run_file, null) == null ? null : file("${path.module}/hooks/${var.node_hooks_files.pre_run_file}")
+    post_run = try(var.node_hooks_files.post_run_file, null) == null ? null : file("${path.module}/hooks/${var.node_hooks_files.post_run_file}")
+    override = try(var.node_hooks_files.override_file, null) == null ? null : file("${path.module}/hooks/${var.node_hooks_files.override_file}")
   }
   provisioner_hooks = {
-    pre_run  = var.provisioner_hooks_files.pre_run_file == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.pre_run_file}")
-    post_run = var.provisioner_hooks_files.post_run_file == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.post_run_file}")
-    override = var.provisioner_hooks_files.override_file == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.override_file}")
+    pre_run  = try(var.provisioner_hooks_files.pre_run_file, null) == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.pre_run_file}")
+    post_run = try(var.provisioner_hooks_files.post_run_file, null) == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.post_run_file}")
+    override = try(var.provisioner_hooks_files.override_file, null) == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.override_file}")
   }
 
   timeouts {
