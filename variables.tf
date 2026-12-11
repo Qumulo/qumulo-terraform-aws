@@ -378,6 +378,13 @@ variable "permissions_boundary_arn" {
   nullable    = true
 }
 
+variable "placement_group" {
+  description = "OPTIONAL: Launch the cluster's nodes into an EC2 cluster placement group, for low latency between nodes. Defaults to true. Set to false when AWS doesn't have enough capacity to launch every node into one placement group. Multi-AZ clusters this module creates never use one, but a multi-AZ cluster imported from aws-terraform-cnq can, and then this setting applies to its scale-ups. Changing it doesn't move running nodes. The new value applies to nodes added or replaced afterwards."
+  type        = bool
+  default     = null
+  nullable    = true
+}
+
 variable "provider_timeout_minutes" {
   description = "The total time after which Terraform will abondon the provider deployment of the Qumulo cluster and timeout. In minutes."
   type        = number

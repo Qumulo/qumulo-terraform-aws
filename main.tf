@@ -106,6 +106,7 @@ resource "qumulo_filesystem_aws" "cluster" {
   node_count                    = var.node_count
   node_replacement_when_changed = var.node_replacement_when_changed
   permissions_boundary_arn      = var.permissions_boundary_arn
+  placement_group               = var.placement_group
   provisioner_ami_id            = local.ami_id
   provisioner_iam_role_arn      = var.provisioner_iam_role_arn
   provisioner_instance_type     = var.provisioner_instance_type
