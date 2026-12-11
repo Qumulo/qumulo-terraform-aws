@@ -180,6 +180,14 @@ variable "ec2_key_pair" {
   nullable    = false
 }
 
+# terraform-docs-ignore
+variable "extended_node_capacity" {
+  description = "OPTIONAL: Use only under guidance from Qumulo. Allows soft_capacity_limit_tb up to 10000TB per node on any instance type, within the 50000TB cluster limit. Requires dkv_disk_size_gb above 4, which needs Qumulo Core 7.11.0 or later."
+  type        = bool
+  default     = null
+  nullable    = true
+}
+
 variable "floating_ip_count" {
   description = "OPTIONAL: Number of floating IPs. Must be 0, or between 3 and 100. NOT applicable with multi-AZ deployments."
   type        = number
