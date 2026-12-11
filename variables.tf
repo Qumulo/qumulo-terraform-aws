@@ -167,6 +167,13 @@ variable "deployment_name" {
   nullable    = false
 }
 
+variable "dkv_disk_size_gb" {
+  description = "OPTIONAL: Size in GiB of each DKV disk on every node, 4 to 128. Defaults to 4 on a new cluster; null keeps an existing cluster's size. Above 4 needs Qumulo Core 7.11.0 or later and can't be combined with node_hooks_files.override_file. Can only grow, and only in the same apply as a change to node_replacement_when_changed."
+  type        = number
+  default     = null
+  nullable    = true
+}
+
 variable "ec2_key_pair" {
   description = "EC2 key pair name for SSH access to cluster nodes"
   type        = string

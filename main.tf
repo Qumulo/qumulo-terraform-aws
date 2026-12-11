@@ -95,6 +95,7 @@ resource "qumulo_filesystem_aws" "cluster" {
   cluster_version               = var.cluster_version
   deletion_protection           = var.deletion_protection
   deployment_name               = var.deployment_name
+  dkv_disk_size_gb              = var.dkv_disk_size_gb
   ec2_key_pair                  = var.ec2_key_pair
   floating_ip_count             = local.floating_ip_count_v4
   floating_ip_count_ipv6        = local.floating_ip_count_v6
