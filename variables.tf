@@ -167,10 +167,25 @@ variable "deployment_name" {
   nullable    = false
 }
 
+variable "dkv_disk_size_gb" {
+  description = "OPTIONAL: Size in GiB of each DKV disk on every node, 4 to 128. Defaults to 4 on a new cluster; null keeps an existing cluster's size. Above 4 needs Qumulo Core 7.11.0 or later and can't be combined with node_hooks_files.override_file. Can only grow, and only in the same apply as a change to node_replacement_when_changed."
+  type        = number
+  default     = null
+  nullable    = true
+}
+
 variable "ec2_key_pair" {
   description = "EC2 key pair name for SSH access to cluster nodes"
   type        = string
   nullable    = false
+}
+
+# terraform-docs-ignore
+variable "extended_node_capacity" {
+  description = "OPTIONAL: Use only under guidance from Qumulo. Allows soft_capacity_limit_tb up to 10000TB per node on any instance type, within the 50000TB cluster limit. Requires dkv_disk_size_gb above 4, which needs Qumulo Core 7.11.0 or later."
+  type        = bool
+  default     = null
+  nullable    = true
 }
 
 variable "floating_ip_count" {
@@ -310,6 +325,10 @@ variable "node_hooks_files" {
   type        = map(string)
   default     = null
   nullable    = true
+  validation {
+    condition     = alltrue([for k in try(keys(var.node_hooks_files), []) : contains(["pre_run_file", "post_run_file", "override_file"], k)])
+    error_message = "node_hooks_files keys must be pre_run_file, post_run_file or override_file."
+  }
 }
 
 variable "np_deletion_protection" {
@@ -359,6 +378,13 @@ variable "permissions_boundary_arn" {
   nullable    = true
 }
 
+variable "placement_group" {
+  description = "OPTIONAL: Launch the cluster's nodes into an EC2 cluster placement group, for low latency between nodes. Defaults to true. Set to false when AWS doesn't have enough capacity to launch every node into one placement group. Multi-AZ clusters this module creates never use one, but a multi-AZ cluster imported from aws-terraform-cnq can, and then this setting applies to its scale-ups. Changing it doesn't move running nodes. The new value applies to nodes added or replaced afterwards."
+  type        = bool
+  default     = null
+  nullable    = true
+}
+
 variable "provider_timeout_minutes" {
   description = "The total time after which Terraform will abondon the provider deployment of the Qumulo cluster and timeout. In minutes."
   type        = number
@@ -371,6 +397,10 @@ variable "provisioner_hooks_files" {
   type        = map(string)
   default     = null
   nullable    = true
+  validation {
+    condition     = alltrue([for k in try(keys(var.provisioner_hooks_files), []) : contains(["pre_run_file", "post_run_file", "override_file"], k)])
+    error_message = "provisioner_hooks_files keys must be pre_run_file, post_run_file or override_file."
+  }
 }
 
 variable "provisioner_iam_role_arn" {

@@ -95,7 +95,9 @@ resource "qumulo_filesystem_aws" "cluster" {
   cluster_version               = var.cluster_version
   deletion_protection           = var.deletion_protection
   deployment_name               = var.deployment_name
+  dkv_disk_size_gb              = var.dkv_disk_size_gb
   ec2_key_pair                  = var.ec2_key_pair
+  extended_node_capacity        = var.extended_node_capacity
   floating_ip_count             = local.floating_ip_count_v4
   floating_ip_count_ipv6        = local.floating_ip_count_v6
   instance_type                 = var.instance_type
@@ -104,6 +106,7 @@ resource "qumulo_filesystem_aws" "cluster" {
   node_count                    = var.node_count
   node_replacement_when_changed = var.node_replacement_when_changed
   permissions_boundary_arn      = var.permissions_boundary_arn
+  placement_group               = var.placement_group
   provisioner_ami_id            = local.ami_id
   provisioner_iam_role_arn      = var.provisioner_iam_role_arn
   provisioner_instance_type     = var.provisioner_instance_type
@@ -118,14 +121,14 @@ resource "qumulo_filesystem_aws" "cluster" {
   vpc_id                        = var.vpc_id
 
   node_hooks = {
-    pre_run  = var.node_hooks_files.pre_run_file == null ? null : file("${path.module}/hooks/${var.node_hooks_files.pre_run_file}")
-    post_run = var.node_hooks_files.post_run_file == null ? null : file("${path.module}/hooks/${var.node_hooks_files.post_run_file}")
-    override = var.node_hooks_files.override_file == null ? null : file("${path.module}/hooks/${var.node_hooks_files.override_file}")
+    pre_run  = try(var.node_hooks_files.pre_run_file, null) == null ? null : file("${path.module}/hooks/${var.node_hooks_files.pre_run_file}")
+    post_run = try(var.node_hooks_files.post_run_file, null) == null ? null : file("${path.module}/hooks/${var.node_hooks_files.post_run_file}")
+    override = try(var.node_hooks_files.override_file, null) == null ? null : file("${path.module}/hooks/${var.node_hooks_files.override_file}")
   }
   provisioner_hooks = {
-    pre_run  = var.provisioner_hooks_files.pre_run_file == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.pre_run_file}")
-    post_run = var.provisioner_hooks_files.post_run_file == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.post_run_file}")
-    override = var.provisioner_hooks_files.override_file == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.override_file}")
+    pre_run  = try(var.provisioner_hooks_files.pre_run_file, null) == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.pre_run_file}")
+    post_run = try(var.provisioner_hooks_files.post_run_file, null) == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.post_run_file}")
+    override = try(var.provisioner_hooks_files.override_file, null) == null ? null : file("${path.module}/hooks/${var.provisioner_hooks_files.override_file}")
   }
 
   timeouts {
