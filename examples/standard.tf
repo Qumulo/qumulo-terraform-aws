@@ -1,5 +1,5 @@
 module "cloud_native_qumulo" {
-  source = "git::https://github.com/Qumulo/qumulo-terraform-aws.git?ref=v8.3"
+  source = "git::https://github.com/Qumulo/qumulo-terraform-aws.git?ref=v8.4"
   # ****************************** QUMULO PROVIDER VARIABLES ********************
   #-----------REQUIRED-------------------
   deployment_name = "my-deployment-name"
@@ -18,6 +18,7 @@ module "cloud_native_qumulo" {
   cluster_security_group_id     = null
   kms_key_id                    = null
   permissions_boundary_arn      = null
+  placement_group               = null
   provisioner_iam_role_arn      = null
   provisioner_instance_type     = null
   provisioner_security_group_id = null

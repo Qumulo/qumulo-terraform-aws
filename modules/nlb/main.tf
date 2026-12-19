@@ -229,7 +229,7 @@ resource "aws_lb_listener" "port_111" {
     target_group_arn = aws_lb_target_group.port_111.arn
   }
 
-  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })  
+  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })
 }
 
 resource "aws_lb_target_group" "port_443" {
@@ -267,7 +267,7 @@ resource "aws_lb_listener" "port_443" {
     target_group_arn = aws_lb_target_group.port_443.arn
   }
 
-  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })  
+  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })
 }
 
 resource "aws_lb_target_group" "port_445" {
@@ -305,7 +305,7 @@ resource "aws_lb_listener" "port_445" {
     target_group_arn = aws_lb_target_group.port_445.arn
   }
 
-  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })  
+  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })
 }
 
 resource "aws_lb_target_group" "port_2049" {
@@ -343,7 +343,7 @@ resource "aws_lb_listener" "port_2049" {
     target_group_arn = aws_lb_target_group.port_2049.arn
   }
 
-  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })  
+  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })
 }
 
 
@@ -382,7 +382,7 @@ resource "aws_lb_listener" "port_3712" {
     target_group_arn = aws_lb_target_group.port_3712.arn
   }
 
-  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })  
+  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })
 }
 
 resource "aws_lb_target_group" "port_3713" {
@@ -420,7 +420,7 @@ resource "aws_lb_listener" "port_3713" {
     target_group_arn = aws_lb_target_group.port_3713.arn
   }
 
-  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })  
+  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })
 }
 
 resource "aws_lb_target_group" "port_8000" {
@@ -458,7 +458,7 @@ resource "aws_lb_listener" "port_8000" {
     target_group_arn = aws_lb_target_group.port_8000.arn
   }
 
-  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })  
+  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })
 }
 
 resource "aws_lb_target_group" "port_9000" {
@@ -496,5 +496,5 @@ resource "aws_lb_listener" "port_9000" {
     target_group_arn = aws_lb_target_group.port_9000.arn
   }
 
-  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })  
+  tags = merge(var.tags, { Name = "${var.deployment_unique_name}" })
 }

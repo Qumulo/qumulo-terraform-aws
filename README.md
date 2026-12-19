@@ -14,6 +14,7 @@ Note you can't put variables in the backend.tf config, which is why this note is
 For an overview of CNQ, its reference architecture, and limits, see [How Cloud Native Qumulo Works](https://docs.qumulo.com/aws-administrator-guide/getting-started/how-cloud-native-qumulo-works.html) and for prerequisites and detailed instructions, see [Deploying Cloud Native Qumulo on AWS with Terraform](https://docs.qumulo.com/aws-administrator-guide/getting-started/deploying-instance-terraform.html) on the Documentation Portal.
 
 Qumulo Core >= 7.9.2.1 is required for this Terraform
+Qumulo Core >= 7.11.2 is required for i8g Graviton support
 
 > ✅ **Tip:** For help with deployment, configuration, updates, scaling out your cluster, and best practices for high performance, [message us on Slack](https://docs.qumulo.com/contacting-qumulo-care-team.html).
 
@@ -24,7 +25,7 @@ Qumulo Core >= 7.9.2.1 is required for this Terraform
 
 ```hcl
 module "cloud_native_qumulo" {
-  source = "git::https://github.com/Qumulo/qumulo-terraform-aws.git?ref=v8.3"
+  source = "git::https://github.com/Qumulo/qumulo-terraform-aws.git?ref=v8.4"
   # ****************************** QUMULO PROVIDER VARIABLES ********************
   #-----------REQUIRED-------------------
   deployment_name = "my-deployment-name"
@@ -43,6 +44,7 @@ module "cloud_native_qumulo" {
   cluster_security_group_id     = null
   kms_key_id                    = null
   permissions_boundary_arn      = null
+  placement_group               = null
   provisioner_iam_role_arn      = null
   provisioner_instance_type     = null
   provisioner_security_group_id = null
@@ -102,7 +104,7 @@ Deletion protection follows `deletion_protection` for the Qumulo Cluster.
 
 - The appliance subnet needs outbound HTTPS (for example through a NAT gateway) to `qumulo-neuralsearch.s3.us-west-2.amazonaws.com`, `get.docker.com`, `download.docker.com`, `public.ecr.aws`, the Ubuntu package mirrors, and `ssm.<region>.amazonaws.com` (or an SSM interface endpoint). If any are blocked, the apply waits until `provider_timeout_minutes` expires.
 - The appliance must reach the cluster on TCP 8000 and NFS. The default `allow_cidrs` covers this because the VPC CIDR is always included. If you bring your own cluster security group with `cluster_security_group_id`, add these rules yourself.
-- The UI listens on TCP 443 at the appliance private IP. Add peered VPC, VPN, or Direct Connect ranges to `neuralsearch_allow_cidrs` to reach it from outside the VPC.
+- The UI listens on TCP 443 at the appliance private IP. Add peered VPC, VPN, or Direct Connect ranges to `ns_allow_cidrs` to reach it from outside the VPC.
 
 ### First-boot wizard
 
@@ -112,11 +114,7 @@ Deletion protection follows `deletion_protection` for the Qumulo Cluster.
 
 ### Access the appliance
 
-The appliance has no public IP. Open a shell through AWS Systems Manager with the `neuralsearch_instance_id` output.
-
-```bash
-aws ssm start-session --target <neuralsearch_instance_id> --region <region>
-```
+The appliance has no public IP. Open a shell through AWS Systems Manager in the AWS console.
 
 ### Cost
 
@@ -182,8 +180,7 @@ Set `np_deletion_protection = true` to protect the appliance EC2 instance with t
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 5.32 |
 | <a name="requirement_null"></a> [null](#requirement\_null) | >= 3.1 |
-| <a name="requirement_qumulo"></a> [qumulo](#requirement\_qumulo) | >= 1.4.33 |
-| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.1 |
+| <a name="requirement_qumulo"></a> [qumulo](#requirement\_qumulo) | >= 1.5.0 |
 
 ## Inputs
 
@@ -202,10 +199,11 @@ Set `np_deletion_protection = true` to protect the appliance EC2 instance with t
 | <a name="input_cluster_name"></a> [cluster\_name](#input\_cluster\_name) | Cluster name (2-15 alphanumeric characters). Used as a prefix for AWS resources created for this cluster. | `string` | n/a | yes |
 | <a name="input_cluster_product_type"></a> [cluster\_product\_type](#input\_cluster\_product\_type) | Cluster storage product type (immutable after creation). HOT: Optimized for frequently accessed data. COLD: Optimized for archival/infrequently accessed data. | `string` | n/a | yes |
 | <a name="input_cluster_security_group_id"></a> [cluster\_security\_group\_id](#input\_cluster\_security\_group\_id) | OPTIONAL: Bring-your-own security group ID for cluster nodes. When set, the provider will not create or modify a cluster security group; you must pre-create it in the VPC owner account with the rules documented in the Bring-your-own Security Groups guide. Required together with provisioner\_security\_group\_id. Required for RAM-shared subnets where the consumer account cannot create security groups in the owner's VPC. | `string` | `null` | no |
-| <a name="input_cluster_stall_window_minutes"></a> [cluster\_stall\_window\_minutes](#input\_cluster\_stall\_window\_minutes) | OPTIONAL: The time after which Terraform will abondon the provider deployment if the Qumulo cluster is not progressing with the deployment. In minutes. | `number` | `20` | no |
+| <a name="input_cluster_stall_window_minutes"></a> [cluster\_stall\_window\_minutes](#input\_cluster\_stall\_window\_minutes) | OPTIONAL: The time after which Terraform will abandon the provider deployment if the Qumulo cluster is not progressing with the deployment. In minutes. | `number` | `20` | no |
 | <a name="input_cluster_version"></a> [cluster\_version](#input\_cluster\_version) | OPTIONAL: Qumulo software version. Defaults to latest. Immutable after creation. Upgrade version via cluster UI/API. | `string` | `null` | no |
 | <a name="input_deletion_protection"></a> [deletion\_protection](#input\_deletion\_protection) | Enables EC2 Termination protection and prevents Terraform from destroying non-empty S3 Buckets | `bool` | `true` | no |
 | <a name="input_deployment_name"></a> [deployment\_name](#input\_deployment\_name) | Cluster name (2-15 alphanumeric characters). Used as a prefix for AWS resources created for this cluster. | `string` | n/a | yes |
+| <a name="input_dkv_disk_size_gb"></a> [dkv\_disk\_size\_gb](#input\_dkv\_disk\_size\_gb) | OPTIONAL: Size in GiB of each DKV disk on every node, 4 to 128. Defaults to 4 on a new cluster; null keeps an existing cluster's size. Above 4 needs Qumulo Core 7.11.0 or later and can't be combined with node\_hooks\_files.override\_file. Can only grow, and only in the same apply as a change to node\_replacement\_when\_changed. | `number` | `null` | no |
 | <a name="input_ec2_key_pair"></a> [ec2\_key\_pair](#input\_ec2\_key\_pair) | EC2 key pair name for SSH access to cluster nodes | `string` | n/a | yes |
 | <a name="input_floating_ip_count"></a> [floating\_ip\_count](#input\_floating\_ip\_count) | OPTIONAL: Number of floating IPs. Must be 0, or between 3 and 100. NOT applicable with multi-AZ deployments. | `number` | `12` | no |
 | <a name="input_instance_type"></a> [instance\_type](#input\_instance\_type) | EC2 instance type for the cluster. Prefer i7i, i4i, i7ien.  Supported families include m6idn, m6i, m7i, i3en, i4i, i7i, i7ie. | `string` | n/a | yes |
@@ -223,13 +221,14 @@ Set `np_deletion_protection = true` to protect the appliance EC2 instance with t
 | <a name="input_node_count"></a> [node\_count](#input\_node\_count) | Number of nodes in the cluster. Valid values: 1 (single node), or 3-24. 1 and 4 not allowed for multi-AZ. | `number` | n/a | yes |
 | <a name="input_node_hooks_files"></a> [node\_hooks\_files](#input\_node\_hooks\_files) | OPTIONAL: Pre and post userdata hooks files for Cluster Nodes. | `map(string)` | `null` | no |
 | <a name="input_node_replacement_when_changed"></a> [node\_replacement\_when\_changed](#input\_node\_replacement\_when\_changed) | OPTIONAL: Changing the random string will trigger a node replacement with the same EC2 instance type. A typical use case would be to put in yyyy-mm-dd that you trigger a replace. | `string` | `null` | no |
-| <a name="input_np_deletion_protection"></a> [np\_deletion\_protection](#input\_np\_deletion\_protection) | OPTIONAL: Causes Terraform to throw an error upon destroy for the NeuralProtect resource.  Safegaurd your NeuralProtect instance.  Set to false to destroy. | `bool` | `true` | no |
+| <a name="input_np_deletion_protection"></a> [np\_deletion\_protection](#input\_np\_deletion\_protection) | OPTIONAL: Causes Terraform to throw an error upon destroy for the NeuralProtect resource.  Safeguard your NeuralProtect instance.  Set to false to destroy. | `bool` | `true` | no |
 | <a name="input_np_instance_type"></a> [np\_instance\_type](#input\_np\_instance\_type) | OPTIONAL: NeuralProtect EC2 instance type. | `string` | `null` | no |
-| <a name="input_np_provision"></a> [np\_provision](#input\_np\_provision) | OPTIOINAL: true/false to enable deployment of NeuralProtect. | `bool` | `false` | no |
+| <a name="input_np_provision"></a> [np\_provision](#input\_np\_provision) | OPTIONAL: true/false to enable deployment of NeuralProtect. | `bool` | `false` | no |
 | <a name="input_ns_allow_cidrs"></a> [ns\_allow\_cidrs](#input\_ns\_allow\_cidrs) | OPTIONAL: CIDR blocks allowed to reach the NeuralSearch UI on TCP 443. Defaults to the cluster VPC CIDR. Add peered VPC, VPN, or Direct Connect ranges here. | `list(string)` | `null` | no |
 | <a name="input_ns_instance_type"></a> [ns\_instance\_type](#input\_ns\_instance\_type) | OPTIONAL: NeuralSearch EC2 instance type. Null uses the provider default (m6a.4xlarge). | `string` | `null` | no |
 | <a name="input_ns_provision"></a> [ns\_provision](#input\_ns\_provision) | OPTIONAL: true/false to enable deployment of the NeuralSearch appliance. | `bool` | `false` | no |
 | <a name="input_permissions_boundary_arn"></a> [permissions\_boundary\_arn](#input\_permissions\_boundary\_arn) | OPTIONAL: IAM permissions boundary ARN applied to cluster and provisioner roles | `string` | `null` | no |
+| <a name="input_placement_group"></a> [placement\_group](#input\_placement\_group) | OPTIONAL: Launch the cluster's nodes into an EC2 cluster placement group, for low latency between nodes. Defaults to true. Set to false when AWS doesn't have enough capacity to launch every node into one placement group. Multi-AZ clusters this module creates never use one, but a multi-AZ cluster imported from aws-terraform-cnq can, and then this setting applies to its scale-ups. Changing it doesn't move running nodes. The new value applies to nodes added or replaced afterwards. | `bool` | `null` | no |
 | <a name="input_provider_timeout_minutes"></a> [provider\_timeout\_minutes](#input\_provider\_timeout\_minutes) | The total time after which Terraform will abondon the provider deployment of the Qumulo cluster and timeout. In minutes. | `number` | `30` | no |
 | <a name="input_provisioner_hooks_files"></a> [provisioner\_hooks\_files](#input\_provisioner\_hooks\_files) | OPTIONAL: Pre and post userdata hooks files for the provisioner. | `map(string)` | `null` | no |
 | <a name="input_provisioner_iam_role_arn"></a> [provisioner\_iam\_role\_arn](#input\_provisioner\_iam\_role\_arn) | OPTIONAL: When set, the provider performs no IAM writes for that role — no creation, policy updates, tagging, or deletion — and instead launches instances with your role's instance profile | `string` | `null` | no |
@@ -250,6 +249,7 @@ Set `np_deletion_protection = true` to protect the appliance EC2 instance with t
 
 | Name | Description |
 |------|-------------|
+| <a name="output_applied_wrapper_version"></a> [applied\_wrapper\_version](#output\_applied\_wrapper\_version) | The version of the Qumulo Terraform Wrapper applied. |
 | <a name="output_cluster_name"></a> [cluster\_name](#output\_cluster\_name) | Name of the Qumulo cluster |
 | <a name="output_cluster_soft_capacity_limit_tb"></a> [cluster\_soft\_capacity\_limit\_tb](#output\_cluster\_soft\_capacity\_limit\_tb) | Total capacity the cluster may consume.  Only used capacity is billed. |
 | <a name="output_cluster_uuid"></a> [cluster\_uuid](#output\_cluster\_uuid) | UUID of the Qumulo cluster |

@@ -2,7 +2,7 @@
 # *********** AWS Variables ***********
 # deployment_name               - A name for this deployment, lower case, 2-36 characters.
 # ec2_key_pair                  - Pre-configured EC2 key pair name for SSH access to cluster nodes.
-# instance_type                 - EC2 instance type for cluster nodes. i7i, i4i, and i7ie preferred.  Supported families include m6idn, m6i, m7i, i3en, i4i, i7i, i7ie.
+# instance_type                 - EC2 instance type for cluster nodes. i7i, i8g, i4i, and i7ie preferred.  Supported families include m6idn, m6i, m7i, i3en, i4i, i7i, i7ie, i8g.
 # region                        - AWS region for deployment.
 # subnet_ids                    - Pre-configured Subnet IDs for cluster nodes.  One subnet ID for single AZ.  Must be 3+ subnets for multi-AZ, each in a distinct availability zone.
 # vpc_id                        - Pre-configured VPC ID. Set explicitly in production rather than relying on derivation.
@@ -15,13 +15,16 @@
 #                                            you must pre-create it in the VPC owner account with the rules documented in the Bring-your-own Security Groups guide. Required together with provisioner_security_group_id. 
 #                                            Required for RAM-shared subnets where the consumer account cannot create security groups in the owner's VPC."
 # kms_key_id                    - (OPTIONAL) KMS key ARN for encrypting AWS services like EBS and S3 (immutable after creation). Qumulo encrypts all data independent of AWS default or KMS keys.
+# permissions_boundary_arn      - (OPTIONAL) IAM permissions boundary ARN applied to the cluster and provisioner roles. The provider attaches the same boundary to both roles it creates.
+# placement_group               - (OPTIONAL) Launch the cluster's nodes into an EC2 cluster placement group, for low latency between nodes. Defaults to true. 
+#                                            Set to false when AWS doesn't have enough capacity to launch every node into one placement group. Multi-AZ clusters this module creates never use one.
+#                                            Setting also applies to scale-ups. Changing it doesn't move running nodes. The new value applies to nodes added or replaced afterwards.
 # provisioner_iam_role_arn      - (OPTIONAL) When set, the provider performs no IAM writes for that role — no creation, policy updates, tagging, or deletion — and instead launches instances with your role's instance profile.
 # provisioner_instance_type     - (OPTIONAL) EC2 instance type for the provisioner VM (used during deploy operations). Default: m5.xlarge.
 # provisioner_security_group_id - (OPTIONAL) Bring-your-own security group ID for the provisioner instance. Required together with cluster_security_group_id. See cluster_security_group_id.
 # s3_gateway_validation         - (OPTIONAL) Terraform will test for an S3 gateway if this is left at null or set to true.  Set to false for environments that have complex VPC networking.  
 # s3_log_bucket_name            - (OPTIONAL) A bucket name to send S3 logs to.
 # s3_log_bucket_prefix          - (OPTIONAL) A prefix in the bucket (path) to send S3 logs to.
-# permissions_boundary_arn      - (OPTIONAL) IAM permissions boundary ARN applied to the cluster and provisioner roles. The provider attaches the same boundary to both roles it creates.
 # tags                          - (OPTIONAL) Tags to apply to all AWS resources created for this cluster.
 
 #-----------REQUIRED-------------------
@@ -41,6 +44,7 @@ cluster_iam_role_arn          = null
 cluster_security_group_id     = null
 kms_key_id                    = null
 permissions_boundary_arn      = null
+placement_group               = null
 provisioner_iam_role_arn      = null
 provisioner_instance_type     = null
 provisioner_security_group_id = null
