@@ -20,8 +20,6 @@
 #OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
 #SOFTWARE.
 
-# **** Version 8.3 ****
-
 data "aws_vpc" "selected" {
   id = var.vpc_id
 }
@@ -39,6 +37,9 @@ data "aws_ssm_parameter" "ami_id" {
 }
 
 locals {
+  #Wrapper version
+  applied_wrapper_version = "8.4"
+
   #Check S3 gateway logic
   s3_check = var.s3_gateway_validation == false ? false : true
 
@@ -58,7 +59,7 @@ locals {
 
   #Logic to build allowed CIDRS lists
   allow_cidrs_cluster = var.allow_cidrs == null ? [data.aws_vpc.selected.cidr_block] : distinct(concat([data.aws_vpc.selected.cidr_block], var.allow_cidrs))
-  allow_cidrs_ns      = var.ns_allow_cidrs == null ? [data.aws_vpc.selected.cidr_block]  : distinct(concat([data.aws_vpc.selected.cidr_block], var.ns_allow_cidrs))
+  allow_cidrs_ns      = var.ns_allow_cidrs == null ? [data.aws_vpc.selected.cidr_block] : distinct(concat([data.aws_vpc.selected.cidr_block], var.ns_allow_cidrs))
 }
 
 #Check for S3 Gateway in VPC

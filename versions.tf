@@ -35,10 +35,10 @@ terraform {
     random = {
       source  = "hashicorp/random"
       version = ">= 3.1"
-    }
+    }    
     qumulo = {
       source  = "qumulo-terraform-registry.s3.us-east-1.amazonaws.com/qumulo/qumulo"
-      version = ">= 1.4.39"
+      version = ">= 1.5.0"
     }
   }
 }

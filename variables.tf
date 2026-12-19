@@ -2,12 +2,12 @@
 
 #Copyright (c) 2026 Qumulo, Inc.
 
-#Permission is hereby granted, free of charge, to any person obtaining a copy
+# Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the Software), to deal 
 # in the Software without restriction, including without limitation the rights
 # to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 # copies of the Software, and to permit persons to whom the Software is 
-# furnished to do so, subject to the following conditions =
+# furnished to do so, subject to the following conditions:
 
 #The above copyright notice and this permission notice shall be included in all 
 #copies or substantial portions of the Software.
@@ -142,7 +142,7 @@ variable "cluster_security_group_id" {
 }
 
 variable "cluster_stall_window_minutes" {
-  description = "OPTIONAL: The time after which Terraform will abondon the provider deployment if the Qumulo cluster is not progressing with the deployment. In minutes."
+  description = "OPTIONAL: The time after which Terraform will abandon the provider deployment if the Qumulo cluster is not progressing with the deployment. In minutes."
   type        = number
   default     = 20
   nullable    = false
@@ -332,7 +332,7 @@ variable "node_hooks_files" {
 }
 
 variable "np_deletion_protection" {
-  description = "OPTIONAL: Causes Terraform to throw an error upon destroy for the NeuralProtect resource.  Safegaurd your NeuralProtect instance.  Set to false to destroy."
+  description = "OPTIONAL: Causes Terraform to throw an error upon destroy for the NeuralProtect resource.  Safeguard your NeuralProtect instance.  Set to false to destroy."
   type        = bool
   default     = true
 }
@@ -345,7 +345,7 @@ variable "np_instance_type" {
 }
 
 variable "np_provision" {
-  description = "OPTIOINAL: true/false to enable deployment of NeuralProtect."
+  description = "OPTIONAL: true/false to enable deployment of NeuralProtect."
   type        = bool
   default     = false
 }
